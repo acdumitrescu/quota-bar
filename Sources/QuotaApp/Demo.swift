@@ -63,6 +63,18 @@ enum Demo {
                     Stat(id: "openai.requests-today", label: "Requests today", value: 212, unit: .requests),
                 ],
                 notes: ["Days are UTC. Costs can lag a few hours behind usage."]),
+            .antigravity: ProviderSnapshot(
+                provider: .antigravity, fetchedAt: now,
+                meters: [
+                    Meter(id: "antigravity.pool.gemini-5h", label: "Gemini models · 5 hours", percent: 35, resetsAt: now + 3.1 * h),
+                    Meter(id: "antigravity.pool.gemini-weekly", label: "Gemini models · Weekly", percent: 12, resetsAt: now + 98 * h),
+                    Meter(id: "antigravity.pool.3p-5h", label: "Other models · 5 hours", percent: 60, resetsAt: now + 1.4 * h),
+                ],
+                breakdowns: [Breakdown(title: "Remaining by model", rows: [
+                    Stat(id: "d.ag.flash", label: "Demo Flash", value: 65, unit: .percent),
+                    Stat(id: "d.ag.pro", label: "Demo Pro", value: 65, unit: .percent),
+                ])],
+                notes: ["Demo plan"]),
         ]
     }
 

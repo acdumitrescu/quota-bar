@@ -17,6 +17,7 @@ No prompts, conversations, file contents, model outputs or account identifiers a
 
 - **Claude Code's login** (for the Claude subscription provider): read with `/usr/bin/security` from the `Claude Code-credentials` Keychain item, or from `~/.claude/.credentials.json`. The access token is sent only to `api.anthropic.com`. It's never written anywhere, logged, refreshed or modified.
 - **Claude Code transcripts** in `~/.claude/projects` (or `$CLAUDE_CONFIG_DIR/projects`).
+- **Your process list** (for Antigravity): Quota runs `/bin/ps -x` (your own processes only) to find Antigravity's language server and the per-launch CSRF token on its command line, then `/usr/sbin/lsof` to find the ports that process listens on. The token is sent only to `127.0.0.1`, on a port owned by that process. Nothing from the process list is stored or logged. Antigravity's Google sign-in is never read.
 
 ## Network
 
@@ -26,6 +27,8 @@ Quota makes HTTPS GET requests only to the providers you turn on:
 - `api.deepseek.com/user/balance`
 - `openrouter.ai/api/v1/key`
 - `api.openai.com/v1/organization/usage/completions` and `/v1/organization/costs`
+
+Antigravity is read over HTTPS POST from `127.0.0.1` only (`LoopbackClient`): its `GetUserStatus` and `RetrieveUserQuotaSummary` methods. This traffic never leaves your Mac. Antigravity's server uses a self-signed certificate, which Quota accepts for `127.0.0.1` and no other host. The Antigravity provider stores nothing except, with history on, the meter percentages.
 
 Requests use an ephemeral session with no cookies and no cache, plus a generic `User-Agent: Quota/<version>`. Requests to any other host are refused in code (`HTTPClient`). There is no update check, analytics or crash reporting.
 

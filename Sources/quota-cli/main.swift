@@ -6,6 +6,7 @@ usage: quota [provider ...] [--json]
 
 Prints current usage for each provider. With no arguments, shows the offline
 Claude Code logs, the Claude subscription, and every provider with a key.
+Antigravity is read from its running app on request: quota antigravity
 
 providers: \(ProviderID.allCases.map(\.rawValue).joined(separator: ", "))
 keys:      read from QUOTA_<PROVIDER>_KEY (e.g. QUOTA_OPENROUTER_KEY), else the Keychain
@@ -25,7 +26,8 @@ for arg in args where !arg.hasPrefix("-") {
     selected.append(id)
 }
 if selected.isEmpty {
-    selected = ProviderID.allCases.filter { !$0.needsKey || secrets.secret(for: $0) != nil }
+    // Antigravity only answers while its app runs, so it's opt-in: `quota antigravity`.
+    selected = ProviderID.allCases.filter { $0 != .antigravity && (!$0.needsKey || secrets.secret(for: $0) != nil) }
 }
 
 let registry = ProviderRegistry()

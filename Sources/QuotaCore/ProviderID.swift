@@ -7,6 +7,7 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Identifiable {
     case deepSeek = "deepseek"
     case openRouter = "openrouter"
     case openAI = "openai"
+    case antigravity = "antigravity"
 
     public var id: String { rawValue }
 
@@ -17,6 +18,7 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .deepSeek: "DeepSeek"
         case .openRouter: "OpenRouter"
         case .openAI: "OpenAI"
+        case .antigravity: "Antigravity"
         }
     }
 
@@ -32,17 +34,30 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Identifiable {
             "Credits used today, this week and this month, plus key limits."
         case .openAI:
             "Organization tokens and cost. Requires an Admin key from an org owner."
+        case .antigravity:
+            "Google Antigravity model quotas and prompt credits, read from the Antigravity app on this Mac while it's running."
         }
     }
 
     /// True when the data comes from an endpoint that is not publicly documented.
-    public var isUnofficial: Bool { self == .claudeSubscription }
+    public var isUnofficial: Bool { unofficialNote != nil }
+
+    /// What the "Unofficial" badge means for this provider.
+    public var unofficialNote: String? {
+        switch self {
+        case .claudeSubscription:
+            "Uses an endpoint that isn't publicly documented and may stop working. Reads Claude Code's login read-only; it's never copied or refreshed."
+        case .antigravity:
+            "Reads Antigravity's local language server, which isn't publicly documented and may change. Talks only to 127.0.0.1; Antigravity's Google sign-in is never read."
+        default: nil
+        }
+    }
 
     /// True when the user must paste an API key (stored in the Keychain).
     public var needsKey: Bool {
         switch self {
         case .deepSeek, .openRouter, .openAI: true
-        case .claudeSubscription, .claudeCode: false
+        case .claudeSubscription, .claudeCode, .antigravity: false
         }
     }
 
@@ -68,6 +83,19 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .deepSeek: ["api.deepseek.com"]
         case .openRouter: ["openrouter.ai"]
         case .openAI: ["api.openai.com"]
+        case .antigravity: []
         }
+    }
+
+    /// Local servers on this Mac the provider talks to (never the internet). See `LoopbackClient`.
+    public var loopbackServices: [String] {
+        self == .antigravity ? ["\(LoopbackClient.host) (Antigravity's language server)"] : []
+    }
+
+    /// One line for Settings, e.g. "Network: api.openai.com".
+    public var networkDescription: String {
+        if !hosts.isEmpty { return "Network: " + hosts.joined(separator: ", ") }
+        if !loopbackServices.isEmpty { return "Network: this Mac only, " + loopbackServices.joined(separator: ", ") }
+        return "Network: none"
     }
 }

@@ -67,9 +67,8 @@ struct ProviderRow: View {
                 }
             }
             Text(id.summary).font(.caption).foregroundStyle(.secondary)
-            if id.isUnofficial {
-                Text("Uses an endpoint that isn't publicly documented and may stop working. Reads Claude Code's login read-only; it's never copied or refreshed.")
-                    .font(.caption).foregroundStyle(.secondary)
+            if let note = id.unofficialNote {
+                Text(note).font(.caption).foregroundStyle(.secondary)
             }
             if id.needsKey {
                 HStack {
@@ -83,7 +82,7 @@ struct ProviderRow: View {
                     }
                 }
             }
-            Text(id.hosts.isEmpty ? "Network: none" : "Network: \(id.hosts.joined(separator: ", "))")
+            Text(id.networkDescription)
                 .font(.caption2).foregroundStyle(.tertiary)
         }
     }
@@ -205,7 +204,7 @@ struct PrivacyTab: View {
     }
 
     private var enabledHosts: String {
-        let hosts = settings.enabled.flatMap(\.hosts)
+        let hosts = settings.enabled.flatMap { $0.hosts + $0.loopbackServices }
         return hosts.isEmpty ? "none" : hosts.joined(separator: "\n")
     }
 
@@ -233,7 +232,7 @@ struct AboutTab: View {
             Text("Version \(QuotaInfo.version)").foregroundStyle(.secondary)
             Text("Local-first AI usage in your menu bar.\nOpen source under the MIT License.")
                 .multilineTextAlignment(.center).font(.callout)
-            Text("Not affiliated with Anthropic, DeepSeek, OpenRouter or OpenAI.")
+            Text("Not affiliated with Anthropic, DeepSeek, OpenRouter, OpenAI or Google.")
                 .font(.caption).foregroundStyle(.tertiary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

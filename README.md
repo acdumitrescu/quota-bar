@@ -18,6 +18,7 @@ Hitting a Claude limit in the middle of a task is frustrating. Finding out your 
 - **Claude Pro / Max:** your 5-hour session and weekly limits, with reset times. These are the same numbers as `/usage` in Claude Code.
 - **Claude Code:** tokens used today, this week and this month, split by model.
 - **DeepSeek, OpenRouter, OpenAI:** balances, spend and key limits.
+- **Google Antigravity:** model quotas (5-hour and weekly pools) and prompt credits, read from the Antigravity app on your Mac.
 - **Alerts:** an optional notification at 80% or 95%, when a limit resets, or when a balance runs low.
 - **History:** small 7-day trend lines, stored only on your Mac.
 
@@ -28,7 +29,7 @@ Quota sees your API keys and your Claude login, so it's built to deserve that ac
 | Promise | How it's kept |
 |---|---|
 | **No tracking of any kind** | No analytics, telemetry, crash reporting, update checks or accounts. Quota has no third-party code at all, only Apple's frameworks. |
-| **Talks only to the services you turn on** | Every provider starts **off**. Requests go to a fixed list of four API addresses. Any other address is refused in code, and redirects are never followed, so a key can't be bounced elsewhere. |
+| **Talks only to the services you turn on** | Every provider starts **off**. Requests go to a fixed list of four API addresses, plus `127.0.0.1` for Antigravity's local server. Any other address is refused in code, and redirects are never followed, so a key can't be bounced elsewhere. |
 | **Your keys stay in your Keychain** | API keys are stored in the macOS Keychain, on this Mac only. They never sync to iCloud and are never written to files, logs or URLs. |
 | **Your Claude login is only read** | Quota reads Claude Code's existing login without changing it. The login is never copied, refreshed or stored, and is only ever sent to `api.anthropic.com`. |
 | **Your data stays yours** | History is a single file on your Mac that only your user account can open. You can turn it off, export it as CSV, or delete everything in one click. |
@@ -76,6 +77,7 @@ Click the gauge icon, then the ⚙︎ button to open **Settings → Providers**.
 | **DeepSeek** | An API key from [platform.deepseek.com](https://platform.deepseek.com/api_keys). |
 | **OpenRouter** | An API key from [openrouter.ai/keys](https://openrouter.ai/keys). |
 | **OpenAI** | An **Admin key** (`sk-admin-…`) from [platform.openai.com](https://platform.openai.com/settings/organization/admin-keys). Regular project keys can't read usage. |
+| **Antigravity** | Antigravity open and signed in. Nothing to paste. Quota asks Antigravity's own local server, so no request leaves your Mac. |
 
 Paste a key and click **Save**. It goes straight into your Keychain, and the field shows *Saved in Keychain* afterwards. Each provider lists the exact address it contacts.
 
@@ -100,6 +102,7 @@ In **Alerts**, choose when to be notified. Notifications are created on your Mac
 ## Good to know
 
 - **"Unofficial" Claude numbers.** The Claude subscription limits come from the endpoint Claude Code's `/usage` uses. Anthropic doesn't document it, so it may change. If your login expires, use Claude Code once and Quota picks it up again.
+- **"Unofficial" Antigravity numbers.** Google doesn't document a quota API. Quota reads the same local language server the Antigravity app uses, so this only works while Antigravity is running and may break after an Antigravity update.
 - **DeepSeek usage is estimated.** DeepSeek only reports your balance. Quota counts drops between refreshes as usage and ignores top-ups, so usage counts from when you turn it on.
 - **"Rate limited (HTTP 429)".** The provider is asking clients to slow down. Quota retries on the next refresh. A refresh interval of 5 minutes or more avoids this.
 - **Uninstall.** Use **Settings → Privacy → Delete all Quota data**, then move `Quota.app` to the Trash.
@@ -111,6 +114,7 @@ In **Alerts**, choose when to be notified. Notifications are created on your Mac
 ```sh
 build/quota                    # Claude subscription, Claude Code, and any provider with a saved key
 build/quota openrouter --json  # one provider, as JSON
+build/quota antigravity        # Antigravity, while the app is running
 ```
 
 It reads keys from the Keychain, or from `QUOTA_<PROVIDER>_KEY` environment variables (for example `QUOTA_OPENROUTER_KEY`).
@@ -131,4 +135,4 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT. Not affiliated with Anthropic, DeepSeek, OpenRouter or OpenAI.
+MIT. Not affiliated with Anthropic, DeepSeek, OpenRouter, OpenAI or Google.

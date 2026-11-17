@@ -42,7 +42,7 @@ public struct ProviderRegistry: Sendable {
 
     public static func defaults() -> [any UsageProvider] {
         [ClaudeSubscriptionProvider(), ClaudeCodeLogsProvider(), DeepSeekProvider(),
-         OpenRouterProvider(), OpenAIProvider()]
+         OpenRouterProvider(), OpenAIProvider(), AntigravityProvider()]
     }
 
     public subscript(id: ProviderID) -> (any UsageProvider)? { providers[id] }
